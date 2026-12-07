@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027학년도 재량휴업일 논의 달력</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfaf2;
+      --card: #ffffff;
+      --title-brown: #633d28;
+      --sub-olive: #6c8738;
+      --july-bg: #fdf1c6;
+      --aug-bg: #daf3f8;
+      --border: #9a968e;
+      --ring-green: #538057;
+      --text-main: #1f1e1c;
+      --text-muted: #66615a;
+      --red: #e53935;
+      --blue: #1e22aa;
+      --accent: #4e7a51;
+      --accent-soft: #eaf3eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      color: var(--title-brown);
+      letter-spacing: -0.02em;
+      font-weight: 400;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* 컨트롤 패널 */
+    .controls-card {
+      background: var(--card);
+      border: 1.5px solid #e6dfd1;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(99, 61, 40, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row + .control-row {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed #e6dfd1;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--title-brown);
+    }
+
+    .control-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 수업일수 선택 버튼 */
+    .ratio-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ratio-btn {
+      appearance: none;
+      border: 2px solid #dfd8ca;
+      background: #faf7ef;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .ratio-btn:hover {
+      border-color: var(--accent);
+      background: #f4f8f4;
+    }
+
+    .ratio-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(78, 122, 81, 0.25);
+    }
+
+    .ratio-main {
+      display: block;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .ratio-sub {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    /* 휴업일 토글 버튼 4개 */
+    .holiday-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .holiday-btn {
+      appearance: none;
+      border: 2px solid #dfd8ca;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 11px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+
+    .holiday-btn:hover {
+      border-color: var(--title-brown);
+      transform: translateY(-1px);
+    }
+
+    .holiday-btn.active {
+      border-color: var(--ring-green);
+      background: var(--accent-soft);
+      box-shadow: 0 3px 10px rgba(83, 128, 87, 0.18);
+    }
+
+    .holiday-btn .badge-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ece7dc;
+      color: #5d574f;
+      margin-bottom: 2px;
+    }
+
+    .holiday-btn.active .badge-status {
+      background: var(--ring-green);
+      color: #ffffff;
+    }
+
+    .holiday-btn .date-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .holiday-btn .date-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .holiday-btn .effect-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--sub-olive);
+      margin-top: 2px;
+    }
+
+    /* 요약 박스 & 액션 버튼 */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: var(--card);
+      border: 1.5px solid #e6dfd1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .summary-box .s-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-box .s-value {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--title-brown);
+      margin-top: 3px;
+    }
+
+    .summary-box.highlight {
+      border-color: #b8d0ba;
+      background: #f5faf5;
+    }
+
+    .summary-box.highlight .s-value {
+      color: #2f5c33;
+    }
+
+    /* 달력 상단 상태표시 */
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-ring {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3.5px solid var(--ring-green);
+      display: inline-block;
+    }
+
+    .legend-july {
+      width: 14px;
+      height: 14px;
+      background: var(--july-bg);
+      border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    .legend-aug {
+      width: 14px;
+      height: 14px;
+      background: var(--aug-bg);
+      border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    .status-subtitle {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      color: var(--sub-olive);
+      text-align: right;
+    }
+
+    /* 달력 테이블 (첨부 이미지 스타일 반영) */
+    .calendar-wrap {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    table.cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.cal-table th,
+    table.cal-table td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.cal-table thead th {
+      background: #ffffff;
+      padding: 12px 4px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    table.cal-table thead th.sun { color: var(--red); }
+    table.cal-table thead th.sat { color: var(--blue); }
+
+    table.cal-table tbody tr.july td {
+      background: var(--july-bg);
+    }
+
+    table.cal-table tbody tr.aug td {
+      background: var(--aug-bg);
+    }
+
+    table.cal-table tbody td {
+      height: 86px;
+      padding: 6px 4px;
+      position: relative;
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .day-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      height: 54px;
+      padding: 0 6px;
+      border-radius: 50%;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      transition: transform 0.2s ease;
+    }
+
+    .day-num-wrap.sun { color: var(--red); }
+    .day-num-wrap.holiday { color: var(--red); }
+    .day-num-wrap.sat { color: var(--blue); }
+
+    .day-num-wrap.marked {
+      border: 6px solid var(--ring-green);
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.03);
+    }
+
+    .day-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .day-tag.event {
+      background: var(--ring-green);
+      color: #ffffff;
+    }
+
+    .day-tag.sub-holiday {
+      color: #c62828;
+      font-weight: 600;
+      font-size: 0.68rem;
+    }
+
+    /* 하단 버튼 */
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1.5px solid #d5cdbd;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f1e8;
+    }
+
+    .btn-share {
+      background: var(--title-brown);
+      color: #ffffff;
+      border-color: var(--title-brown);
+    }
+
+    .btn-share:hover {
+      background: #4e2f1e;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2f2a26;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .holiday-group {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .summary-bar {
+        grid-template-columns: 1fr;
+      }
+      table.cal-table tbody td {
+        height: 70px;
+      }
+      .day-num-wrap {
+        min-width: 42px;
+        height: 42px;
+        font-size: 1.12rem;
+      }
+      .day-num-wrap.marked {
+        border-width: 4.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>2027학년도 재량휴업일 논의</h1>
+      <p class="lead">수업일수와 재량휴업일(개교기념일 포함) 버튼을 누르면 여름방학식과 2학기 개학일이 실시간으로 반영됩니다.</p>
+    </header>
+
+    <section class="controls-card" aria-label="학사일정 설정">
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">1. 수업일수 선택 (1학기 / 2학기)</span>
+          <span class="control-hint">총 190일 기준 (종업일: 2027.12.31.(목))</span>
+        </div>
+        <div class="ratio-group" id="ratioGroup">
+          <button type="button" class="ratio-btn active" data-sem1="100" data-sem2="90">
+            <span class="ratio-main">100 / 90</span>
+            <span class="ratio-sub">1학기 100일 · 2학기 90일</span>
+          </button>
+          <button type="button" class="ratio-btn" data-sem1="99" data-sem2="91">
+            <span class="ratio-main">99 / 91</span>
+            <span class="ratio-sub">1학기 99일 · 2학기 91일</span>
+          </button>
+          <button type="button" class="ratio-btn" data-sem1="98" data-sem2="92">
+            <span class="ratio-main">98 / 92</span>
+            <span class="ratio-sub">1학기 98일 · 2학기 92일</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-header">
+          <span class="control-label">2. 휴업일 선택 (클릭하여 켜기/끄기)</span>
+          <span class="control-hint">4월·5월 휴업 시 방학식 뒤로(+1일), 9월 휴업 시 개학일 앞으로(-1일)</span>
+        </div>
+        <div class="holiday-group" id="holidayGroup">
+          <button type="button" class="holiday-btn" data-key="0406">
+            <span class="badge-status">등교</span>
+            <span class="date-title">4월 6일 (화)</span>
+            <span class="date-desc">개교기념일</span>
+            <span class="effect-tag">방학식 +1일</span>
+          </button>
+          <button type="button" class="holiday-btn" data-key="0504">
+            <span class="badge-status">등교</span>
+            <span class="date-title">5월 4일 (화)</span>
+            <span class="date-desc">5.1~5.5 징검다리</span>
+            <span class="effect-tag">방학식 +1일</span>
+          </button>
+          <button type="button" class="holiday-btn" data-key="0913">
+            <span class="badge-status">등교</span>
+            <span class="date-title">9월 13일 (월)</span>
+            <span class="date-desc">추석 연휴 앞</span>
+            <span class="effect-tag">개학일 -1일</span>
+          </button>
+          <button type="button" class="holiday-btn" data-key="0917">
+            <span class="badge-status">등교</span>
+            <span class="date-title">9월 17일 (금)</span>
+            <span class="date-desc">추석 연휴 뒤</span>
+            <span class="effect-tag">개학일 -1일</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-bar" aria-live="polite">
+      <div class="summary-box highlight">
+        <div class="s-label">여름방학식</div>
+        <div class="s-value" id="breakDateText">7월 23일 (금)</div>
+      </div>
+      <div class="summary-box highlight">
+        <div class="s-label">2학기 개학일</div>
+        <div class="s-value" id="reopenDateText">8월 20일 (금)</div>
+      </div>
+      <div class="summary-box">
+        <div class="s-label">실제 여름방학 기간</div>
+        <div class="s-value" id="vacationLenText">27일 (7.24.~8.19.)</div>
+      </div>
+    </section>
+
+    <div class="calendar-top">
+      <div class="legend">
+        <span class="legend-item"><span class="legend-ring"></span>방학식 / 개학일</span>
+        <span class="legend-item"><span class="legend-july"></span>7월</span>
+        <span class="legend-item"><span class="legend-aug"></span>8월</span>
+      </div>
+      <div class="status-subtitle" id="statusSubtitle">단 하루도 쉬지 않을 때 100/90</div>
+    </div>
+
+    <div class="calendar-wrap">
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th class="sun">일</th>
+            <th>월</th>
+            <th>화</th>
+            <th>수</th>
+            <th>목</th>
+            <th>금</th>
+            <th class="sat">토</th>
+          </tr>
+        </thead>
+        <tbody id="calendarBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <span class="note">※ 2027년 7.19.(월)은 제헌절 대체공휴일, 8.16.(월)은 광복절 대체공휴일로 자동 제외됩니다.</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="resetBtn">초기화 (무휴업 100/90)</button>
+        <button type="button" class="btn-secondary btn-share" id="copyLinkBtn">현재 선택 링크 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">링크가 클립보드에 복사되었습니다.</div>
+
+  <script>
+    (function () {
+      // 2027년 7~8월 법정공휴일 및 대체공휴일 (주말 제외 평일 공휴일 포함)
+      const PUBLIC_HOLIDAYS = {
+        '2027-07-17': '제헌절',
+        '2027-07-19': '대체공휴일',
+        '2027-08-15': '광복절',
+        '2027-08-16': '대체공휴일'
+      };
+
+      const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+      const state = {
+        sem1: 100,
+        sem2: 90,
+        off: new Set() // '0406', '0504', '0913', '0917'
+      };
+
+      function parseUTC(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d));
+      }
+
+      function formatUTC(date) {
+        const y = date.getUTCFullYear();
+        const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(date.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function isSchoolDay(date) {
+        const day = date.getUTCDay();
+        if (day === 0 || day === 6) return false;
+        const key = formatUTC(date);
+        return !PUBLIC_HOLIDAYS[key];
+      }
+
+      // 수업일 기준으로 delta만큼 앞/뒤로 이동
+      function stepSchoolDays(baseDateStr, delta) {
+        const cur = parseUTC(baseDateStr);
+        let remaining = Math.abs(delta);
+        const dir = delta >= 0 ? 1 : -1;
+
+        while (remaining > 0) {
+          cur.setUTCDate(cur.getUTCDate() + dir);
+          if (isSchoolDay(cur)) {
+            remaining--;
+          }
+        }
+        return cur;
+      }
+
+      function formatKoreanDate(date) {
+        const m = date.getUTCMonth() + 1;
+        const d = date.getUTCDate();
+        const w = WEEKDAYS[date.getUTCDay()];
+        return `${m}월 ${d}일 (${w})`;
+      }
+
+      function formatShortDate(date) {
+        const m = date.getUTCMonth() + 1;
+        const d = date.getUTCDate();
+        return `${m}.${d}.`;
+      }
+
+      // URL 파라미터에서 초기 상태 복원
+      function loadFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        const days = params.get('days');
+        if (days === '99-91') {
+          state.sem1 = 99;
+          state.sem2 = 91;
+        } else if (days === '98-92') {
+          state.sem1 = 98;
+          state.sem2 = 92;
+        } else {
+          state.sem1 = 100;
+          state.sem2 = 90;
+        }
+
+        const offParam = params.get('off');
+        if (offParam) {
+          offParam.split(',').forEach(code => {
+            if (['0406', '0504', '0913', '0917'].includes(code)) {
+              state.off.add(code);
+            }
+          });
+        }
+      }
+
+      function syncQueryUrl() {
+        const params = new URLSearchParams();
+        params.set('days', `${state.sem1}-${state.sem2}`);
+        if (state.off.size > 0) {
+          params.set('off', Array.from(state.off).sort().join(','));
+        }
+        const newUrl = `${window.location.pathname}?${params.toString()}`;
+        window.history.replaceState(null, '', newUrl);
+      }
+
+      function calculateDates() {
+        // 1학기: 기준 100일·무휴업 = 2027-07-23(금)
+        const sem1OffCount = (state.off.has('0406') ? 1 : 0) + (state.off.has('0504') ? 1 : 0);
+        const sem1Delta = (state.sem1 - 100) + sem1OffCount;
+        const breakDate = stepSchoolDays('2027-07-23', sem1Delta);
+
+        // 2학기: 기준 90일·무휴업 = 2027-08-20(금)
+        const sem2OffCount = (state.off.has('0913') ? 1 : 0) + (state.off.has('0917') ? 1 : 0);
+        const sem2Delta = -((state.sem2 - 90) + sem2OffCount);
+        const reopenDate = stepSchoolDays('2027-08-20', sem2Delta);
+
+        return { breakDate, reopenDate };
+      }
+
+      function renderCalendar(breakStr, reopenStr) {
+        // 표시할 주(일요일 시작): 7.18~7.31 (2주), 8.8~8.28 (3주)
+        const weeks = [
+          { start: '2027-07-18', monthClass: 'july', showMonthOnFirst: true },
+          { start: '2027-07-25', monthClass: 'july', showMonthOnFirst: false },
+          { start: '2027-08-08', monthClass: 'aug', showMonthOnFirst: true },
+          { start: '2027-08-15', monthClass: 'aug', showMonthOnFirst: true },
+          { start: '2027-08-22', monthClass: 'aug', showMonthOnFirst: false }
+        ];
+
+        const tbody = document.getElementById('calendarBody');
+        tbody.innerHTML = '';
+
+        weeks.forEach(week => {
+          const tr = document.createElement('tr');
+          tr.className = week.monthClass;
+          const cur = parseUTC(week.start);
+
+          for (let i = 0; i < 7; i++) {
+            const td = document.createElement('td');
+            const dateStr = formatUTC(cur);
+            const m = cur.getUTCMonth() + 1;
+            const d = cur.getUTCDate();
+            const dow = cur.getUTCDay();
+
+            const isBreak = dateStr === breakStr;
+            const isReopen = dateStr === reopenStr;
+            const holidayName = PUBLIC_HOLIDAYS[dateStr];
+
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+
+            const numWrap = document.createElement('span');
+            numWrap.className = 'day-num-wrap';
+            if (dow === 0) numWrap.classList.add('sun');
+            else if (holidayName) numWrap.classList.add('holiday');
+            else if (dow === 6) numWrap.classList.add('sat');
+
+            if (isBreak || isReopen) {
+              numWrap.classList.add('marked');
+            }
+
+            if (i === 0 && week.showMonthOnFirst) {
+              numWrap.textContent = `${m}.${d}`;
+            } else {
+              numWrap.textContent = `${d}`;
+            }
+
+            cell.appendChild(numWrap);
+
+            if (isBreak) {
+              const tag = document.createElement('span');
+              tag.className = 'day-tag event';
+              tag.textContent = '여름방학식';
+              cell.appendChild(tag);
+            } else if (isReopen) {
+              const tag = document.createElement('span');
+              tag.className = 'day-tag event';
+              tag.textContent = '2학기 개학';
+              cell.appendChild(tag);
+            } else if (holidayName && dow !== 0 && dow !== 6) {
+              const tag = document.createElement('span');
+              tag.className = 'day-tag sub-holiday';
+              tag.textContent = holidayName;
+              cell.appendChild(tag);
+            }
+
+            td.appendChild(cell);
+            tr.appendChild(td);
+            cur.setUTCDate(cur.getUTCDate() + 1);
+          }
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderAll() {
+        // 버튼 상태 업데이트
+        document.querySelectorAll('.ratio-btn').forEach(btn => {
+          const s1 = Number(btn.dataset.sem1);
+          const s2 = Number(btn.dataset.sem2);
+          btn.classList.toggle('active', s1 === state.sem1 && s2 === state.sem2);
+        });
+
+        document.querySelectorAll('.holiday-btn').forEach(btn => {
+          const isOn = state.off.has(btn.dataset.key);
+          btn.classList.toggle('active', isOn);
+          btn.querySelector('.badge-status').textContent = isOn ? '휴업' : '등교';
+        });
+
+        // 날짜 계산
+        const { breakDate, reopenDate } = calculateDates();
+        const breakStr = formatUTC(breakDate);
+        const reopenStr = formatUTC(reopenDate);
+
+        // 요약 텍스트
+        document.getElementById('breakDateText').textContent = formatKoreanDate(breakDate);
+        document.getElementById('reopenDateText').textContent = formatKoreanDate(reopenDate);
+
+        const vacDays = Math.round((reopenDate - breakDate) / 86400000) - 1;
+        const vacStart = new Date(breakDate.getTime() + 86400000);
+        const vacEnd = new Date(reopenDate.getTime() - 86400000);
+        document.getElementById('vacationLenText').textContent =
+          `${vacDays}일 (${formatShortDate(vacStart)}~${formatShortDate(vacEnd)})`;
+
+        // 우측 상단 상태 문구
+        const labels = {
+          '0406': '4.6.(개교기념일)',
+          '0504': '5.4.',
+          '0913': '9.13.',
+          '0917': '9.17.'
+        };
+        const selectedList = ['0406', '0504', '0913', '0917']
+          .filter(k => state.off.has(k))
+          .map(k => labels[k]);
+
+        const subtitleEl = document.getElementById('statusSubtitle');
+        if (selectedList.length === 0) {
+          subtitleEl.textContent = `단 하루도 쉬지 않을 때 ${state.sem1}/${state.sem2}`;
+        } else {
+          subtitleEl.textContent = `${selectedList.join(', ')} 휴업 시 (${state.sem1}/${state.sem2})`;
+        }
+
+        renderCalendar(breakStr, reopenStr);
+        syncQueryUrl();
+      }
+
+      // 이벤트 연결
+      document.getElementById('ratioGroup').addEventListener('click', e => {
+        const btn = e.target.closest('.ratio-btn');
+        if (!btn) return;
+        state.sem1 = Number(btn.dataset.sem1);
+        state.sem2 = Number(btn.dataset.sem2);
+        renderAll();
+      });
+
+      document.getElementById('holidayGroup').addEventListener('click', e => {
+        const btn = e.target.closest('.holiday-btn');
+        if (!btn) return;
+        const key = btn.dataset.key;
+        if (state.off.has(key)) state.off.delete(key);
+        else state.off.add(key);
+        renderAll();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.sem1 = 100;
+        state.sem2 = 90;
+        state.off.clear();
+        renderAll();
+      });
+
+      document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('현재 선택이 담긴 링크가 복사되었습니다.');
+        } catch {
+          prompt('아래 링크를 복사해 공유하세요:', url);
+        }
+      });
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      loadFromQuery();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
